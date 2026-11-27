@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colonia Conectada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: classmates scan a QR and explore a cardboard-and-wire sculpture; short lines, things to touch
+   IDEA   the sculpture itself: kraft cardboard fields, wire ants, two towers, a bridge, a hanging rock
+   PICTURE a colony that forms NETWORKING (black ants trace the outline, grey ants fill it) and reacts to touch
+   COLOUR kraft ground, black ant ink, wire grey, one red accent for what you can touch
+   TYPE   Archivo Black display + Inter text
+   LAYOUT phone first, one column of bands; wider screens set text beside each drawing */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f2,#14100c);--ink:light-dark(#1d150f,#f2e9dc);--muted:light-dark(#66554a,#b9a893);
+--kraft:light-dark(#d9ae74,#3a2b1c);--kraft2:light-dark(#c3925a,#2c2015);--kraft3:light-dark(#ecc996,#4b3825);
+--red:light-dark(#b42a16,#f0705a);--wire:light-dark(#76808a,#9ba5ae);--card:light-dark(#ffffff,#1f1812);--line:light-dark(#e7dccb,#352a1f);
+--steel:light-dark(#46505a,#c6cdd4);--steel2:light-dark(#7d8892,#8f9aa4);--board:light-dark(#d3cdc2,#4a443c);--hole:light-dark(#2b2119,#0b0806)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,6.4vw,48px)}
+h3{font-size:18px;margin:0;line-height:1.25}
+p{margin:0}
+.band{padding-block:clamp(44px,6vw,84px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.lede{font-size:18px;color:var(--muted);margin-top:10px;max-width:46ch}
+.kraft{background:var(--kraft)}.kraft .lede{color:var(--ink)}
+.hint{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--red);margin-top:14px}
+.hint::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.8);opacity:.4}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+/* hero: fixed kraft so black and grey ants always read */
+.hero{background:#d9ae74;color:#1d150f}
+.hero .top{font-weight:600;font-size:14px}
+#word{display:block;width:100%;margin:clamp(14px,3vw,30px) 0 6px;touch-action:pan-y;cursor:crosshair}
+#word use{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+#word use.fast{transition-duration:.35s}
+.ant-edge{color:#141010}.ant-fill{color:#a3a9ae}
+.hero h1{font-size:clamp(34px,6.4vw,56px);margin-top:18px}
+.hero .lede{color:#1d150f}
+.hero .hint{color:#7a1c0e}
+.hero .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero .btn{background:#1d150f;color:#ecc996}
+.hero .btn.ghost{background:transparent;color:#1d150f;box-shadow:inset 0 0 0 2px #1d150f}
+/* shared drawing */
+.ant{color:var(--steel)}.ant.r{color:var(--steel2)}
+.scene{display:block;width:100%;height:auto}
+.photo{position:relative;margin:0;border-radius:16px;overflow:hidden;background:var(--kraft3);border:1px solid var(--line)}
+.photo img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform .5s}
+.photo:hover img{transform:scale(1.04)}
+.photo figcaption,.pill{position:absolute;left:12px;bottom:12px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+.two{display:grid;gap:clamp(24px,4vw,48px);align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding:0;list-style:none}
+.chips li{padding:8px 12px;border-radius:999px;background:var(--kraft);font-weight:600;font-size:14px}
+/* crossing */
+.cross{background:var(--ink);color:var(--bg)}
+.cross .big{font-size:clamp(50px,12vw,120px);color:var(--kraft3)}
+.cross .lede{color:color-mix(in srgb,var(--bg) 80%,var(--ink))}
+.cross .ant,.cross .ant.r{color:color-mix(in srgb,var(--bg) 85%,var(--wire))}
+.stage{max-width:620px;margin:22px auto 0}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:14px;max-width:620px;margin:14px auto 0}
+.ctrl label{flex:1 1 220px;display:grid;gap:6px;font-size:14px;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--kraft3) var(--p,15%),color-mix(in srgb,var(--bg) 25%,transparent) var(--p,15%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 25%,transparent)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:var(--kraft3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--red);border:3px solid var(--bg);margin-top:-10px;cursor:grab}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--red);border:3px solid var(--bg);cursor:grab}
+.cross .btn{background:var(--kraft3);color:#1d150f}
+#done{min-height:28px;margin:12px auto 0;max-width:620px;font-weight:700;color:var(--kraft3);font-size:18px}
+.goal-glow{transition:transform .5s}
+.won .goal-glow{transform:translateY(-6px)}
+/* explorer */
+.dia{position:relative;margin:22px auto 0;max-width:620px;border-radius:18px;background:var(--kraft3);border:1px solid var(--line)}
+.dia .part{transition:opacity .3s}
+.dia.focus .part:not(.on){opacity:.18}
+.hot{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.hot span{width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:700 14px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 45%,transparent);animation:ring 2.2s infinite}
+@keyframes ring{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hot[aria-pressed=true] span{background:var(--ink);color:var(--bg);animation:none}
+.parts{display:grid;gap:12px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.pc{display:flex;gap:12px;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;align-items:flex-start;transition:transform .2s,border-color .2s}
+.pc:hover{transform:translateY(-2px)}
+.pc .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.pc small{display:block;color:var(--red);font-weight:700;font-size:13px}
+.pc p{font-size:15px;color:var(--muted);margin-top:2px}
+.pc[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+/* networks */
+.nets{display:grid;gap:14px;margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.net{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px;transition:transform .25s}
+.net:hover{transform:translateY(-4px)}
+.net .word{font-family:"Archivo Black",sans-serif;font-size:40px;line-height:1;color:var(--red)}
+.net .mini{width:100%;height:auto;max-height:120px;background:var(--kraft3);border-radius:12px}
+.net .mini .part{opacity:.2}.net .mini .part.on{opacity:1}
+.net dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.net dt{color:var(--muted)}.net dd{margin:0;font-weight:600}
+/* materials */
+.mats{display:grid;gap:20px;margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.mat h3{margin-top:14px;font-size:20px}
+.mat p{color:var(--muted);margin-top:4px}
+/* process */
+.steps{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));counter-reset:s}
+.steps li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 16px 58px;font-weight:600;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px}
+.steps small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+/* team */
+.teamwrap{display:grid;gap:20px;margin-top:22px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.teamwrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+#graph{width:100%;max-width:380px;height:auto;margin:0 auto;display:block}
+#graph line{stroke:var(--ink);stroke-opacity:.25;stroke-width:2;transition:stroke .3s,stroke-opacity .3s}
+#graph line.on{stroke:var(--red);stroke-opacity:1;stroke-width:3}
+#graph .node{cursor:pointer;outline:none}
+#graph .node:focus-visible circle{stroke:var(--red);stroke-width:4}
+#graph .node circle{fill:var(--card);stroke:var(--ink);stroke-width:2.5;transition:fill .3s}
+#graph .node.on circle{fill:var(--red);stroke:var(--red)}
+#graph .node text{font:700 15px Inter,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#graph .node.on text{fill:#fff}
+.team{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.team button{width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;display:grid;gap:2px}
+.team button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.team .role{color:var(--red);font-weight:700;font-size:13px}
+.team p{font-size:15px;color:var(--muted)}
+/* learnings */
+.learn{display:grid;gap:14px;margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.learn article{border-top:4px solid var(--ink);padding-top:14px}
+.learn p{color:var(--muted);margin-top:4px}
+/* closing */
+.end blockquote{margin:0;font-family:"Archivo Black",sans-serif;font-size:clamp(26px,5vw,44px);line-height:1.12;max-width:24ch;text-wrap:balance}
+.trail{display:block;width:100%;height:46px;margin-top:28px;overflow:visible}
+.march{animation:march 14s linear infinite}
+@keyframes march{to{transform:translateX(46px)}}
+footer{font-size:14px;color:var(--muted);text-align:center}
+footer p+p{margin-top:4px}
+/* reveal on scroll, only when script runs */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#word use{transition:none}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ant" viewBox="-11 -7 22 14">
+    <g stroke="currentColor" stroke-width=".9" fill="none" stroke-linecap="round"><path d="M0 0L-3.5-5.5M0 0L-3.5 5.5M.6 0L.8-6.4M.6 0L.8 6.4M1.2 0L4.6-5.4M1.2 0L4.6 5.4M6.2-1.2Q8-3.5 10.2-5M6.2 1.2Q8 3.5 10.2 5"/></g>
+    <g fill="currentColor"><ellipse cx="-5.6" cy="0" rx="4.4" ry="3.1"/><ellipse cx=".6" cy="0" rx="2.4" ry="1.7"/><circle cx="5.2" cy="0" r="2.3"/></g>
+  </symbol>
+</svg>
+
+<header class="band hero">
+  <div class="wrap">
+    <p class="top">Desafío Innovación a Mil, ACAD101</p>
+    <svg id="word" role="img" aria-label="Hormigas formando la palabra NETWORKING"></svg>
+    <p class="hint">Pase el dedo o el mouse sobre la colonia</p>
+    <h1>Colonia Conectada</h1>
+    <p class="lede">Ninguna hormiga logra sola lo que consigue la colonia.</p>
+    <div class="row"><button class="btn" id="scatter">Dispersar la colonia</button><a class="btn ghost" href="#obra">Recorrer ↓</a></div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="obra">
+  <div class="wrap two">
+    <div class="rv">
+      <h2>Nuestra escultura</h2>
+      <p class="lede">El networking, hecho de cartón y alambre.</p>
+      <ul class="chips"><li>2 torres de cartón</li><li>1 puente</li><li>1 roca suspendida</li><li>Hormigas de alambre</li></ul>
+    </div>
+    <figure class="photo rv"><div data-scene="full"></div><figcaption>Ilustración de nuestra escultura</figcaption></figure>
+  </div>
+</section>
+
+<section class="band cross">
+  <div class="wrap">
+    <p class="big rv">Nadie cruza solo</p>
+    <p class="lede">Cada torre se sostiene sola. Solo el puente une a la colonia con su objetivo.</p>
+    <div class="stage" id="stage"></div>
+    <div class="ctrl">
+      <label for="path">Mueva a la colonia<input type="range" id="path" min="0" max="100" value="12"></label>
+      <button class="btn" id="go">Cruzar juntas</button>
+    </div>
+    <p id="done" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band" id="componentes">
+  <div class="wrap">
+    <h2 class="rv">Cada pieza, una red</h2>
+    <p class="hint">Toque un número</p>
+    <div class="dia" id="dia"><div data-scene="parts"></div></div>
+    <div class="parts" id="parts"></div>
+  </div>
+</section>
+
+<section class="band kraft">
+  <div class="wrap">
+    <h2 class="rv">Tres redes, un objetivo</h2>
+    <p class="lede">Los tres tipos de red vistos en clase.</p>
+    <div class="nets" id="nets"></div>
+  </div>
+</section>
+
+<section class="band" id="materiales">
+  <div class="wrap">
+    <h2 class="rv">Dos materiales, conexiones fuertes</h2>
+    <div class="mats">
+      <div class="mat rv">
+        <figure class="photo"><img src="img/hormiga.jpg" alt="Hormiga hecha completamente de alambre enrollado" loading="lazy"><span class="pill">Alambre</span></figure>
+        <h3>Alambre</h3>
+        <p>Todo el cuerpo de cada hormiga, enrollado a mano: cabeza, tórax, abdomen, patas y antenas.</p>
+      </div>
+      <div class="mat rv">
+        <figure class="photo"><img src="img/torres.jpg" alt="Dos torres de cartón unidas por un puente, con una roca suspendida" loading="lazy"><span class="pill">Cartón reciclado</span></figure>
+        <h3>Cartón reciclado</h3>
+        <p>Las dos torres, el puente, la base y la roca. Económico, fácil de moldear y reutilizado.</p>
+      </div>
+    </div>
+    <p class="lede rv">Pocos recursos. Lo que importa son las conexiones.</p>
+  </div>
+</section>
+
+<section class="band kraft">
+  <div class="wrap">
+    <h2 class="rv">Cómo lo hicimos</h2>
+    <ol class="steps">
+      <li class="rv">Lluvia de ideas<small>Buscamos cómo representar el networking.</small></li>
+      <li class="rv">Diseño definido<small>Torres, puente, roca y hormigas.</small></li>
+      <li class="rv">Materiales<small>Investigamos qué usar: cartón reciclado y alambre.</small></li>
+      <li class="rv">Construcción<small>Todo el equipo armó la escultura.</small></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="rv">Cinco integrantes, una red</h2>
+    <p class="hint">Toque un nombre o un nodo</p>
+    <div class="teamwrap">
+      <svg id="graph" viewBox="0 0 320 300" role="img" aria-label="Red de los cinco integrantes, todos conectados entre sí"></svg>
+      <ul class="team" id="team"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band kraft">
+  <div class="wrap">
+    <h2 class="rv">Lo que aprendimos</h2>
+    <div class="learn" id="learn"></div>
+  </div>
+</section>
+
+<section class="band end">
+  <div class="wrap">
+    <blockquote class="rv">«Individualmente podemos construir grandes cosas, pero al conectar nuestras capacidades podemos superar barreras y alcanzar objetivos aún mayores».</blockquote>
+    <svg class="trail" id="trail" aria-hidden="true"></svg>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <p>Clan Pensamiento Lógico Innovador (PLI), NRC 12072</p>
+  <p>Javier Inostroza, Martín Aguilera, Kurt Richter, Arnaldo Vega y Sebastián Gonzales</p>
+  <p>Taller de Innovación y Emprendimiento I, Universidad Andrés Bello, 2026</p>
+</footer>
+
+<script>
+{
+document.documentElement.classList.add('js');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PARTS=[
+ {k:'op',n:1,t:'Torre izquierda',r:'Red operacional',d:'Relaciones internas del día a día: el equipo y los proveedores clave.',x:30,y:34},
+ {k:'pe',n:2,t:'Torre derecha',r:'Red personal',d:'Contactos externos que nos hacen crecer: exalumnos, asociaciones y mentores.',x:70,y:34},
+ {k:'es',n:3,t:'Puente',r:'Red estratégica',d:'Une ambas redes y aprovecha lo que cada una aporta para anticipar oportunidades.',x:50,y:56},
+ {k:'ho',n:4,t:'Hormigas y roca',r:'Colaboración y objetivo común',d:'Las hormigas avanzan juntas hacia la roca suspendida: una meta que ninguna logra sola.',x:60,y:20}
+];
+const NETS=[
+ {k:'op',r:'Red operacional',w:'Hoy',g:'Hacer bien el trabajo diario',who:'Equipo interno y proveedores clave',p:'Torre izquierda'},
+ {k:'pe',r:'Red personal',w:'Crecer',g:'Desarrollo personal y profesional',who:'Exalumnos, asociaciones y mentores',p:'Torre derecha'},
+ {k:'es',r:'Red estratégica',w:'Futuro',g:'Anticipar oportunidades y desafíos',who:'Actores clave dentro y fuera',p:'Puente'}
+];
+const TEAM=[
+ ['JI','Javier Inostroza','Redactor del informe','Repartió las tareas y cuidó los plazos.'],
+ ['MA','Martín Aguilera','Diseñador conceptual','Propuso la metáfora de las hormigas y qué red representa cada pieza.'],
+ ['KR','Kurt Richter','Responsable de materiales','Consiguió los materiales reciclados y gestionó los recursos.'],
+ ['AV','Arnaldo Vega','Registro','Tomó las fotos y generó el QR.'],
+ ['SG','Sebastián Gonzales','Presentación','Preparó la presentación oral y organizó los ensayos.']
+];
+const LEARN=[
+ ['Se necesitan las tres redes','La operacional resuelve el hoy, la personal nos hace crecer y la estratégica prepara el futuro.'],
+ ['El valor está en las conexiones','Como en una colonia, el resultado dependió de coordinarnos, no de trabajar aislados.'],
+ ['Representar una idea exige entenderla','Para darle forma al networking tuvimos que discutir y acordar qué significa cada pieza.']
+];
+
+/* the sculpture, as in the photo, in an 800 x 520 space */
+const ant=(x,y,s=30,a=0,alt)=>`<use href="#ant" class="ant${alt?' r':''}" x="${-s/2}" y="${-s*.32}" width="${s}" height="${s*.64}" transform="translate(${x} ${y}) rotate(${a})"/>`;
+const mx=(x,w,side)=>side?800-x-w:x;
+function section(x,y,w,h,side,open){
+  let l='';for(let yy=y+14;yy<y+h-6;yy+=13)l+=`<line x1="${x+6}" x2="${x+w-6}" y1="${yy}" y2="${yy}"/>`;
+  const extra=open?`<rect x="${side?x:x+w-14}" y="${y+8}" width="14" height="${h-12}" fill="var(--hole)"/>`:`<rect x="${side?x:x+w-16}" y="${y}" width="16" height="${h}" fill="var(--kraft2)"/>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--kraft)"/><g stroke="var(--kraft2)" stroke-width="1.2" opacity=".55">${l}</g>${extra}<rect x="${x}" y="${y}" width="${w}" height="5" fill="var(--kraft3)"/>`;
+}
+const tower=side=>section(mx(190,110,side),252,110,218,side,false)+section(mx(170,150,side),62,150,192,side,true);
+const base=`<path d="M128 468H672L700 494H100Z" fill="var(--board)"/>`;
+const bridge=`<rect x="318" y="248" width="164" height="14" fill="var(--kraft2)"/><rect x="318" y="248" width="164" height="5" fill="var(--kraft3)"/>`;
+const goal=`<g class="goal-glow"><path d="M320 66Q400 108 480 66" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.6" fill="none"/><line x1="400" y1="87" x2="400" y2="100" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.6"/><circle cx="400" cy="124" r="25" fill="var(--kraft2)"/><ellipse cx="400" cy="124" rx="10" ry="25" fill="none" stroke="var(--hole)" stroke-opacity=".55" stroke-width="2"/><path d="M375 124H425" stroke="var(--hole)" stroke-opacity=".4" stroke-width="2"/></g>`;
+const colony=[338,380,422].map((x,i)=>ant(x,242,40,0,i===1)).join('')+ant(250,420,46,-90)+ant(228,320,46,-84,1)+ant(556,380,46,-96)+ant(580,300,46,-92,1);
+const body=`${base}<g class="part" data-k="op">${tower(0)}</g><g class="part" data-k="pe">${tower(1)}</g><g class="part" data-k="es">${bridge}</g>`;
+function scene(kind){
+  if(kind==='cross')return `<svg class="scene" viewBox="0 0 800 520" role="img" aria-label="Hormigas de alambre cruzando el puente entre dos torres">${body}${goal}<path id="route" d="M245 466L245 262Q245 242 265 242L535 242Q555 242 555 262L555 466" fill="none"/><g id="walkers"></g></svg>`;
+  if(kind==='mini')return `<svg class="mini" viewBox="80 40 640 470" aria-hidden="true">${body}</svg>`;
+  return `<svg class="scene" viewBox="0 0 800 520" aria-hidden="true">${body}<g class="part" data-k="ho">${goal}${colony}</g></svg>`;
+}
+$$('[data-scene]').forEach(el=>el.innerHTML=scene(el.dataset.scene));
+$('#stage').innerHTML=scene('cross');
+
+/* crossing: slider and button move the colony along the route */
+const route=$('#route'),walkers=$('#walkers'),slider=$('#path'),done=$('#done'),stage=$('#stage');
+const N=5,GAP=44,LEN=route.getTotalLength();
+walkers.innerHTML=Array.from({length:N},(_,i)=>`<use href="#ant" class="ant${i%2?' r':''}" x="-21" y="-13.4" width="42" height="26.9"/>`).join('');
+const ws=[...walkers.children];
+function place(v){
+  const lead=GAP*(N-1)+(LEN-GAP*(N-1))*v/100;
+  ws.forEach((u,i)=>{const d=Math.max(0,lead-i*GAP),p=route.getPointAtLength(d),q=route.getPointAtLength(Math.min(LEN,d+1));
+    u.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI).toFixed(0)})`)});
+  slider.style.setProperty('--p',v+'%');
+  const won=v>=99;stage.classList.toggle('won',won);
+  done.textContent=won?'¡Cruzaron juntas!':v>45&&v<75?'Van por el puente…':'';
+}
+slider.addEventListener('input',()=>place(+slider.value));
+let anim=null;
+$('#go').addEventListener('click',()=>{
+  cancelAnimationFrame(anim);let v=+slider.value>=99?0:+slider.value;
+  if(still){slider.value=100;place(100);return}
+  const step=()=>{v=Math.min(100,v+.45);slider.value=v;place(v);if(v<100)anim=requestAnimationFrame(step)};step();
+});
+place(+slider.value);
+
+/* explorer */
+const dia=$('#dia');
+dia.insertAdjacentHTML('beforeend',PARTS.map(p=>`<button class="hot" data-k="${p.k}" aria-pressed="false" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.t)}: ${esc(p.r)}"><span>${p.n}</span></button>`).join(''));
+$('#parts').innerHTML=PARTS.map(p=>`<button class="pc rv" data-k="${p.k}" aria-pressed="false"><span class="n">${p.n}</span><span><small>${esc(p.r)}</small><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></span></button>`).join('');
+let cur=null;
+function pick(k){cur=cur===k?null:k;dia.classList.toggle('focus',!!cur);
+  dia.querySelectorAll('.part').forEach(g=>g.classList.toggle('on',g.dataset.k===cur));
+  $$('.hot,.pc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur))}
+$$('.hot,.pc').forEach(b=>b.addEventListener('click',()=>{pick(b.dataset.k);if(b.classList.contains('hot')&&cur&&innerWidth<820)$(`.pc[data-k="${cur}"]`).scrollIntoView({block:'nearest',behavior:'smooth'})}));
+
+/* networks, each with its piece lit */
+$('#nets').innerHTML=NETS.map(n=>`<article class="net rv"><h3>${esc(n.r)}</h3><p class="word">${esc(n.w)}</p>${scene('mini').replace(`data-k="${n.k}"`,`data-k="${n.k}" class="on"`).replace('class="part" data-k="'+n.k+'" class="on"','class="part on" data-k="'+n.k+'"')}<dl><dt>Busca</dt><dd>${esc(n.g)}</dd><dt>Con quién</dt><dd>${esc(n.who)}</dd><dt>En la obra</dt><dd>${esc(n.p)}</dd></dl></article>`).join('');
+
+/* team as a network */
+const g=$('#graph'),pos=TEAM.map((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[160+118*Math.cos(a),152+118*Math.sin(a)]});
+let edges='';for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)edges+=`<line data-a="${i}" data-b="${j}" x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}"/>`;
+g.innerHTML=edges+TEAM.map((t,i)=>`<g class="node" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t[1])}"><circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="27"/><text x="${pos[i][0]}" y="${pos[i][1]}">${t[0]}</text></g>`).join('');
+$('#team').innerHTML=TEAM.map((t,i)=>`<li><button data-i="${i}" aria-pressed="false"><span class="role">${esc(t[2])}</span><h3>${esc(t[1])}</h3><p>${esc(t[3])}</p></button></li>`).join('');
+let who=null;
+function meet(i){who=who===i?null:i;
+  $$('#graph .node').forEach(n=>n.classList.toggle('on',+n.dataset.i===who));
+  $$('#graph line').forEach(l=>l.classList.toggle('on',who!==null&&(+l.dataset.a===who||+l.dataset.b===who)));
+  $$('#team button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===who))}
+$$('#graph .node,#team button').forEach(n=>{n.addEventListener('click',()=>meet(+n.dataset.i));n.addEventListener('keydown',e=>{if(n.tagName==='g'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();meet(+n.dataset.i)}})});
+
+$('#learn').innerHTML=LEARN.map(l=>`<article class="rv"><h3>${esc(l[0])}</h3><p>${esc(l[1])}</p></article>`).join('');
+
+/* ants marching at the end */
+const trail=$('#trail');
+function drawTrail(){const W=trail.clientWidth;let s='<g class="march">';for(let x=-46;x<W+46;x+=46)s+=ant(x,23,26,0,Math.round(x/46)%3===0);trail.setAttribute('viewBox',`0 0 ${W} 46`);trail.innerHTML=s+'</g>'}
+
+/* reveal on scroll */
+const rvs=$$('.rv');
+if('IntersectionObserver' in window&&!still){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});rvs.forEach(r=>io.observe(r))}else rvs.forEach(r=>r.classList.add('in'));
+
+/* hero: black ants trace the outline, grey ants fill the letters */
+const word=$('#word');let ants=[],lastW=0,raf=0,ptr=null;
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function buildWord(animate){
+  const W=word.clientWidth;if(!W)return;lastW=W;
+  const lines=W<640?['NET','WORKING']:['NETWORKING'];
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  cx.font='100px "Archivo Black", Impact, sans-serif';
+  const mw=Math.max(...lines.map(l=>cx.measureText(l).width));
+  const fs=Math.min(W*.97/mw*100,240),lh=fs*.98,H=Math.ceil(lh*lines.length+fs*.1);
+  cv.width=W;cv.height=H;cx.font=`${fs}px "Archivo Black", Impact, sans-serif`;cx.textBaseline='middle';
+  lines.forEach((l,i)=>cx.fillText(l,0,lh*(i+.5)+fs*.05));
+  const A=cx.getImageData(0,0,W,H).data,al=(x,y)=>{x=Math.round(x);y=Math.round(y);return x<0||y<0||x>=W||y>=H?0:A[(y*W+x)*4+3]};
+  const step=Math.max(4.6,Math.min(10,fs/11)),r=rnd(11),pts=[],g=3,c=step*1.1,seen=new Set();
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    if(al(x,y)<140||(al(x+1,y)>=140&&al(x-1,y)>=140&&al(x,y+1)>=140&&al(x,y-1)>=140))continue;
+    const key=Math.floor(x/c)+','+Math.floor(y/c);if(seen.has(key))continue;seen.add(key);
+    const gx=al(x+g,y)-al(x-g,y),gy=al(x,y+g)-al(x,y-g);
+    pts.push({x,y,a:Math.atan2(gy,gx)*180/Math.PI+90,e:true});
+  }
+  const d=step*.8;
+  for(let y=step/2;y<H;y+=step)for(let x=step/2;x<W;x+=step){
+    const jx=x+(r()-.5)*step*.3,jy=y+(r()-.5)*step*.3;if(al(jx,jy)<140)continue;
+    let ok=true;for(let k=0;k<8&&ok;k++){const t=k*Math.PI/4;if(al(jx+Math.cos(t)*d,jy+Math.sin(t)*d)<140)ok=false}
+    if(ok)pts.push({x:jx,y:jy,a:(r()-.5)*90,e:false});
+  }
+  const s=step*1.6;
+  word.setAttribute('viewBox',`0 0 ${W} ${H}`);word.style.height=H+'px';
+  word.innerHTML=pts.map(p=>`<use href="#ant" class="${p.e?'ant-edge':'ant-fill'}" x="${-s/2}" y="${-s*.32}" width="${s}" height="${s*.64}"/>`).join('');
+  ants=[...word.querySelectorAll('use')].map((u,i)=>({u,...pts[i],dx:0,dy:0}));
+  ants.forEach(o=>{o.home=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) rotate(${Math.round(o.a)}deg)`});
+  if(animate&&!still){scatter(true);requestAnimationFrame(()=>requestAnimationFrame(()=>gather(.8)))}
+  else ants.forEach(o=>{o.u.style.transition='none';o.u.style.transform=o.home;});
+}
+function scatter(instant){const W=lastW,H=word.clientHeight,r=rnd(Date.now()%9999+1);
+  ants.forEach(o=>{o.u.style.transition=instant?'none':'';o.u.style.transitionDelay='0s';
+    const side=r()<.5;o.u.style.transform=`translate(${(side?-60:W+60)+(r()-.5)*160}px,${r()*H}px) rotate(${side?0:180}deg)`})}
+function gather(spread){const r=rnd(5);ants.forEach(o=>{o.u.style.transition='';o.u.style.transitionDelay=(r()*spread).toFixed(2)+'s';o.u.style.transform=o.home;o.dx=o.dy=0})}
+$('#scatter').addEventListener('click',()=>{if(still)return;scatter(false);setTimeout(()=>gather(.6),950)});
+function push(){raf=0;const R=Math.max(46,lastW/12);
+  ants.forEach(o=>{let nx=0,ny=0;if(ptr){const vx=o.x-ptr.x,vy=o.y-ptr.y,dd=Math.hypot(vx,vy);if(dd<R){const f=(R-dd)/R*R*.7;nx=vx/(dd||1)*f;ny=vy/(dd||1)*f}}
+    if(Math.abs(nx-o.dx)>.5||Math.abs(ny-o.dy)>.5){o.dx=nx;o.dy=ny;o.u.classList.add('fast');o.u.style.transitionDelay='0s';
+      o.u.style.transform=`translate(${(o.x+nx).toFixed(1)}px,${(o.y+ny).toFixed(1)}px) rotate(${Math.round(o.a)}deg)`}})}
+word.addEventListener('pointermove',e=>{if(still)return;const b=word.getBoundingClientRect();ptr={x:(e.clientX-b.left)*lastW/b.width,y:(e.clientY-b.top)*word.clientHeight/b.height};if(!raf)raf=requestAnimationFrame(push)});
+word.addEventListener('pointerleave',()=>{ptr=null;if(!raf)raf=requestAnimationFrame(push)});
+word.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){ptr=null;setTimeout(()=>{if(!raf)raf=requestAnimationFrame(push)},250)}});
+
+const ro=new ResizeObserver(()=>{if(Math.abs(word.clientWidth-lastW)>2)buildWord(false);drawTrail()});
+const fontReady=document.fonts&&document.fonts.load?document.fonts.load('100px "Archivo Black"').catch(()=>{}):Promise.resolve();
+Promise.race([fontReady,new Promise(res=>setTimeout(res,1500))]).then(()=>{buildWord(true);drawTrail();ro.observe(word);ro.observe(trail)});
+}
+</script>
+</body>
+</html>
